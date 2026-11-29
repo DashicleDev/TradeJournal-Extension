@@ -7,11 +7,14 @@
 let jRules = null, // your grade rules from the journal settings (null = the defaults)
   jFeat = {}; // your role's features
 
+// weekly market ranging, as in the journal (js/plan.js isRanging)
+const isRanging = t => !!(t.wRange || (t.weekly || {}).trend === "range");
 // grade limits on the setup itself, as in the journal (js/plan.js GR_SETUP)
 const GR_SETUP = [
   ["outer", "Outer structure", t => t.wStruct === "outer"],
   ["wd4h", "Weekly - Daily - 4H setup", t => !!t.concept && t.concept !== "Weekly - 4H"],
   ["w4h", "Weekly - 4H setup", t => t.concept === "Weekly - 4H"],
+  ["range", "Weekly range", isRanging],
 ];
 function grRules() {
   const G = P.grade || null;
@@ -48,7 +51,11 @@ function grRules() {
 }
 const grLabel = k => (((P.grade || {}).crit || []).find(c => c[0] === k) || [k, k])[1];
 const grCrit = (t, k) =>
-  k === "dPat"
+  k === "range"
+    ? isRanging(t)
+      ? "for"
+      : ""
+    : k === "dPat"
     ? t.concept
       ? t.concept === "Weekly - 4H"
         ? "against"

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.43 — 2026-11-29
+
+- **Weekly range counts in the live grade** when your grade rules use it, as a requirement, an extra or a limit (journal 1.3.85).
+
 ## 1.4.42 — 2026-11-18
 
 - **"Load in extension" from the journal.** The journal's new button hands a trade to a TradingView chart you already have open (the most recently used one, on your current layout), no new window and no replay. The trade opens on the 4H step, so you can remove the 4H snapshot and take a new one (journal 1.3.68).
