@@ -21,6 +21,7 @@ const TJ_PLAN_DEFAULT = {
       "Take profit",
       "Stop loss",
       "Break-even",
+      "Closed at BE level",
       "Trailing stop",
       "Closed for news",
       "Closed manually",
@@ -37,6 +38,7 @@ const TJ_PLAN_DEFAULT = {
     ["sd", "S&D zone"],
     ["pz", "Proven zone"],
     ["lcc", "Last CC"],
+    ["ec", "Engulfing candle"],
   ],
   dcrit: [
     ["fc", "FC"],

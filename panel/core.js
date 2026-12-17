@@ -98,9 +98,12 @@ const blank = () => ({
   ecTf: "",
   links: {},
   outcome: "",
-  r: "",
+  r: "", // the trade's own R (a full loss is -1 at any risk); saved times the risk
+  rAuto: false, // r was filled in from the outcome, not typed
+  risk: "1", // times your normal 1%
   maxR: "",
   exit: "",
+  ranOn: "", // how far price went after an early close (R)
   evaluation: "",
   notes: "",
   planEntry: "",

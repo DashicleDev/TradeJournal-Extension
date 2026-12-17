@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.44 — 2026-12-17
+
+- **Forex result follows the journal's form.** Risk (×, times your normal 1%), the exit "Closed at BE level", and "Ran on to (R)" for trades closed before their target. Result is the trade's own R and is saved times the risk; it fills itself for a loss (-1), BE (0) and closed at BE level (+1).
+- **Editing a trade with another risk than 1×** shows its own R instead of the stored, multiplied one.
+- **Invest steps follow the journal's form** (journal 1.3.88): Pattern (BM, IHS, PinP) on the Monthly, BM on the 12M and 3M, Bullish CC on the Monthly only. FC, SD zone and IC are gone, and the 6M has no pros.
+- **"Load in extension" switches the chart to the trade's pair** first, so the 4H snapshot is of the right pair.
+
 ## 1.4.43 — 2026-11-29
 
 - **Weekly range counts in the live grade** when your grade rules use it, as a requirement, an extra or a limit (journal 1.3.85).

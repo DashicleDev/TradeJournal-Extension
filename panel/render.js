@@ -2,31 +2,6 @@
  * panel/render.js — Builds the panel's HTML for every screen: start screen, steps, settings.
  */
 /* ---------- render ---------- */
-// a pros dropdown over boolean fields of D (3M and Monthly pros in the invest steps): [field, label] pairs
-const proBox = (id, list) => {
-  const on = list.filter(([k]) => D[k]),
-    rest = list.filter(([k]) => !D[k]);
-  return `<div class="ms for"><div class="msbox" data-dd="${id}">${on.map(([k, l]) => `<span class="mchip for">${esc(l)}<button type="button" data-unh="${k}" aria-label="Remove ${esc(l)}">×</button></span>`).join("") || `<span class="msph">Choose pros…</span>`}<i>▾</i></div>${dd === id ? `<div class="mslist">${rest.length ? rest.map(([k, l]) => `<button type="button" data-addh="${k}">${esc(l)}</button>`).join("") : `<span class="msph">All pros used</span>`}</div>` : ""}</div>`;
-};
-// invest pros, the same list on every timeframe (same fields as the journal: s12fc, s6sd, s3bm, ...); the 6M has no BM pro
-// because s6bm is its BM type, and the 12M BM pro is s12bmp as s12bm is the old 12M pattern
-const SPROS = [
-  ["fc", "FC"],
-  ["sd", "SD zone"],
-  ["cc", "Bullish CC"],
-  ["ic", "IC"],
-  ["bm", "BM"],
-];
-const sKey = (tf, k) => "s" + tf + k + (tf === "12" && k === "bm" ? "p" : "");
-const sProsOf = tf => SPROS.filter(([k]) => k !== "bm" || tf !== "6");
-// in Phase B the Monthly Bullish CC is a required yes / no (s1ccM) and leaves the pros
-const sPros = tf =>
-  proBox(
-    "s" + tf + "pros",
-    sProsOf(tf)
-      .filter(([k]) => !(tf === "1" && k === "cc" && D.sPhase === "B"))
-      .map(([k, l]) => [sKey(tf, k), l])
-  );
 const seg = (k, opts, v) =>
   `<div class="segs">${opts.map(([val, l]) => `<button type="button" class="sg${v === val ? " on" : ""}${val === "against" ? " neg" : val === "for" ? " pos" : ""}" data-k="${k}" data-v="${esc(val)}">${l}</button>`).join("")}</div>`;
 // camera line icon (lucide): Continue on a timeframe step also takes the chart snapshot
@@ -115,7 +90,7 @@ function renderInner() {
       .join(" · ") || "none yet";
   const rsum = [
     D.outcome && { win: "Win", be: "BE", loss: "Loss" }[D.outcome],
-    D.r !== "" && D.r + "R",
+    D.r !== "" && D.r + "R" + (riskOf() === 1 ? "" : ` at ${riskOf()}×`),
     D.evaluation && (D.evaluation === "plan" ? "To plan" : "Not to plan"),
   ]
     .filter(Boolean)
@@ -147,7 +122,7 @@ function renderInner() {
         )}</div>${posSel()}
       ${f("Missed trade", `<div class="segs">${chk("missed", "Missed")}</div>`)}`,
     m12: () => `${f("Market structure", ms("s12Ms"))}
-      ${f("Pros", sPros("12"))}`,
+      ${f("Pros", `<div class="segs">${chk("s12bmp", "BM")}</div>`)}`,
     m6: () => `${f("Market structure", ms("s6Ms"))}
       ${
         D.sPhase === "A"
@@ -179,11 +154,22 @@ function renderInner() {
               )
             )
           : ""
-      }
-      ${f("Pros", sPros("6"))}`,
+      }`,
     m3: () => `${f("Market structure", ms("s3Ms"))}
-      ${f("Pros", sPros("3"))}`,
+      ${f("Pros", `<div class="segs">${chk("s3bm", "BM")}</div>`)}`,
     mo: () => `${f("Market structure", ms("s1Ms"))}
+      ${f(
+        "Pattern",
+        seg(
+          "s1Pat",
+          [
+            ["BM", "BM"],
+            ["IHS", "IHS"],
+            ["PinP", "PinP"],
+          ],
+          D.s1Pat
+        )
+      )}
       ${
         D.sPhase === "B"
           ? f(
@@ -197,9 +183,8 @@ function renderInner() {
                 D.s1ccM
               )
             )
-          : ""
-      }
-      ${f("Pros", sPros("1"))}`,
+          : f("Pros", `<div class="segs">${chk("s1cc", "Bullish CC")}</div>`)
+      }`,
     wk: () =>
       `${f("Market structure", ms("swMs"))}${f(
         "Pattern",
@@ -427,7 +412,7 @@ function renderInner() {
         )
       )}
       ${f(`Close date <button type="button" class="lnk inl" data-act="readclose" title="From the Long/Short position (right edge), or the replay date">⟳ from chart</button>`, `<input type="date" data-k="closeDate" value="${esc(D.closeDate)}" min="${esc(D.date)}">`)}
-      <div class="row2">${f("Result (R)", `<input type="number" step="any" data-k="r" value="${esc(D.r)}">`)}${f("Max R reached <em>optional</em>", `<input type="number" step="any" min="0" data-k="maxR" value="${esc(D.maxR)}">`)}</div>
+      <div class="row3">${f("Risk (×)", `<input type="number" step="any" min="0.1" data-k="risk" value="${esc(D.risk ?? "1")}" title="Times your normal 1% risk">`)}${f("Result (R)", `<input type="number" step="any" data-k="r" value="${esc(D.r)}" title="The trade's own R: a full loss is -1 at any risk. Totals count it times the risk.">`)}${f("Max R reached <em>optional</em>", `<input type="number" step="any" min="0" data-k="maxR" value="${esc(D.maxR)}">`)}</div>
       ${f(
         "Exit",
         sel(
@@ -437,6 +422,7 @@ function renderInner() {
           "Choose…"
         )
       )}
+      ${EARLY_EXITS.includes(D.exit) ? f("Ran on to (R) <em>optional</em>", `<input type="number" step="any" data-k="ranOn" value="${esc(D.ranOn)}" title="How far price went after you closed, in stop distances, until it came back to your entry or stop">`) : ""}
       ${f(
         "According to plan?",
         seg(

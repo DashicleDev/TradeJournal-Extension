@@ -74,7 +74,9 @@ function draft() {
     outcome,
     r: outcome === "open" || !outcome ? "" : pick(["1.5", "-1", "0", "2.17"]),
     maxR: maybe(0.4, "2.5"),
-    exit: maybe(0.4, "Stop loss"),
+    risk: pick(["1", "1", "1.5", "0.5"]),
+    exit: pick(["", "Stop loss", "Closed at BE level", "Trailing stop"]),
+    ranOn: maybe(0.5, "2.4"),
     evaluation: pick(["", "plan", "off"]),
     notes: maybe(0.4, "Late entry"),
     planEntry: maybe(0.5, "1.0832"),
@@ -122,6 +124,11 @@ function draft() {
   assert.strictEqual(saved.id, "edit1");
   assert.strictEqual(JSON.stringify(saved.shots), JSON.stringify(orig.shots));
   assert.strictEqual(JSON.stringify(saved.reviews), JSON.stringify(orig.reviews));
+  // risk: the panel holds the trade's own R, the trade is stored times the risk (as the journal does)
+  api.set({ D: { ...draft(), outcome: "win", r: "1", risk: "1.5", exit: "Closed at BE level", ranOn: "3" }, tmode: "live", edit: null });
+  const k = api.toDoc();
+  assert.deepStrictEqual([k.r, k.risk, k.ranOn, k.exitReason], [1.5, 1.5, 3, "Closed at BE level"]);
+  assert.deepStrictEqual([api.fromDoc(k).r, api.fromDoc(k).risk], ["1", "1.5"]);
   console.log(`edit round trip: ${n} trades opened and saved unchanged`);
 })().catch(e => {
   console.error(e);

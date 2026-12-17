@@ -371,7 +371,7 @@ root.addEventListener("click", async e => {
       else if (D.concept === "Weekly - 4H" || !D.setup) D.concept = "";
       D.sub = "";
     }
-    if (d.k === "outcome" && d.v === "be" && D.r === "") D.r = "0";
+    if (d.k === "outcome") rFill();
     keep();
     return render();
   }
@@ -435,6 +435,10 @@ root.addEventListener("change", async e => {
   }
   if (k === "wPat") D.wPatSub = "";
   if (k === "concept") D.sub = "";
+  if (k === "exit") {
+    if (D.exit === "Closed at BE level") D.outcome = "win";
+    rFill();
+  }
   if (k === "pair") D.pair = pairOf(D.pair);
   if (k === "project") store({ lastProject: D.project });
   if (k === "account") store({ lastAccount: D.account });
@@ -456,6 +460,7 @@ root.addEventListener("input", e => {
   const k = e.target.dataset && e.target.dataset.k;
   if (k && (e.target.tagName === "TEXTAREA" || e.target.type === "number")) {
     D[k] = e.target.value;
+    if (k === "r") D.rAuto = false;
     keep();
     if (k === "slPips" || k === "tpPips") {
       const r = panel.querySelector("[data-rr]");

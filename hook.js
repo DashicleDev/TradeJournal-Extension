@@ -745,6 +745,27 @@
     }
   });
 
+  // The panel asks to show another symbol on this chart (the journal's "Load in extension" for a trade on another pair).
+  window.addEventListener("message", e => {
+    if (e.source !== window || !e.data || e.data.__tj !== "sym") return;
+    const sym = String(e.data.sym || "");
+    let sent = false;
+    const ack = ok => {
+      if (sent) return;
+      sent = true;
+      window.postMessage({ __tj: "symok", ok }, location.origin);
+    };
+    try {
+      const api = window.TradingViewApi,
+        ch = api && (api.activeChart ? api.activeChart() : api.chart && api.chart());
+      if (!ch || !ch.setSymbol || !/^[A-Za-z0-9:._-]{3,40}$/.test(sym)) return ack(false);
+      ch.setSymbol(sym, () => ack(true));
+      setTimeout(() => ack(true), 3500); // the callback can be missed; the chart is switching anyway
+    } catch {
+      ack(false);
+    }
+  });
+
   // The panel asks for the current symbol / interval / replay date; we read what we can.
   window.addEventListener("message", e => {
     if (e.source !== window || !e.data || e.data.__tj !== "ask") return;

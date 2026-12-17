@@ -55,7 +55,19 @@ chrome.runtime.onMessage.addListener(m => {
 // the journal's "Load in extension": open that trade here for editing, on the layout you have open (an unsaved new trade asks first)
 chrome.runtime.onMessage.addListener((m, s, reply) => {
   if (!m || m.type !== "loadTrade") return false;
-  if (user) call("openTrade", { id: m.id }).then(t => t && requestOpen(t, "h4")).catch(() => {});
+  if (user)
+    call("openTrade", { id: m.id })
+      .then(async t => {
+        if (!t) return;
+        // the chart may show another pair: switch it to the trade's, so the 4H snapshot is of that pair
+        await ask();
+        if (t.pair && pairOf(info.symbol) !== pairOf(t.pair)) {
+          await setSymbol("OANDA:" + pairOf(t.pair));
+          await new Promise(r => setTimeout(r, 600));
+        }
+        requestOpen(t, "h4");
+      })
+      .catch(() => {});
   reply(!!user);
   return false;
 });

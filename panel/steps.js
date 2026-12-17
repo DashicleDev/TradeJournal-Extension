@@ -20,6 +20,22 @@ const setTf = res =>
       done(false);
     }, 1500);
   });
+// show another symbol on this chart; resolves once it is loaded (or after a few seconds)
+const setSymbol = sym =>
+  new Promise(done => {
+    const f = e => {
+      if (e.source === window && e.data && e.data.__tj === "symok") {
+        removeEventListener("message", f);
+        done(!!e.data.ok);
+      }
+    };
+    addEventListener("message", f);
+    window.postMessage({ __tj: "sym", sym }, location.origin);
+    setTimeout(() => {
+      removeEventListener("message", f);
+      done(false);
+    }, 4500);
+  });
 const steps = () =>
   INV()
     ? [
@@ -141,6 +157,18 @@ async function next() {
 }
 
 /* ---------- doc ---------- */
+// exits before the target: these ask how far price ran on (as in the journal's js/forms.js)
+const EARLY_EXITS = ["Closed at BE level", "Closed manually", "Closed for news", "Break-even", "Trailing stop"];
+const riskOf = () => (+D.risk > 0 ? +D.risk : 1);
+// the result fills itself where the outcome says what it is (loss -1, BE 0, closed at BE level +1); a typed value stays
+// and only its sign follows the outcome (as the journal's f2RFill)
+function rFill() {
+  const o = D.outcome;
+  if (D.r === "" || D.rAuto) {
+    D.r = o === "loss" ? "-1" : o === "be" ? "0" : o === "win" && D.exit === "Closed at BE level" ? "1" : "";
+    D.rAuto = D.r !== "";
+  } else if ((o === "loss" && +D.r > 0) || (o === "win" && +D.r < 0)) D.r = String(-D.r);
+}
 function toDoc() {
   if (INV()) {
     const num = v => (v === "" || v == null || isNaN(+v) ? null : +v),
@@ -162,7 +190,10 @@ function toDoc() {
       s6bm: D.sPhase === "A" ? D.s6bm || "" : "",
       s6ret: D.sPhase === "B" ? D.s6ret || "" : "",
       swPat: D.swPat || "",
-      ...Object.fromEntries(["12", "6", "3", "1"].flatMap(tf => sProsOf(tf).map(([k]) => [sKey(tf, k), !!D[sKey(tf, k)]]))),
+      s12bmp: !!D.s12bmp, // the 12M BM pro (s12bm is the old 12M pattern)
+      s3bm: !!D.s3bm,
+      s1Pat: D.s1Pat || "",
+      s1bm: D.s1Pat === "BM", // the old Monthly BM pro, kept in step with the pattern as the journal does
       s1cc: D.sPhase === "B" ? D.s1ccM === "for" : !!D.s1cc,
       s1ccM: D.sPhase === "B" ? D.s1ccM || "" : "",
       s12Ms: D.s12Ms || "",
@@ -226,6 +257,8 @@ function toDoc() {
   if (r != null && D.outcome === "loss" && r > 0) r = -r;
   if (r != null && D.outcome === "win" && r < 0) r = -r;
   if (D.outcome === "be" && r == null) r = 0;
+  const risk = riskOf();
+  if (r != null && risk !== 1) r = +(r * risk).toFixed(3); // stored in % of the account
   return {
     id: uid(),
     mode: LIVE() ? "live" : "backtest",
@@ -258,6 +291,8 @@ function toDoc() {
     evaluation: D.evaluation,
     onPlan: D.evaluation ? D.evaluation === "plan" : null,
     exitReason: D.exit,
+    risk: risk === 1 ? null : risk,
+    ranOn: EARLY_EXITS.includes(D.exit) ? num(D.ranOn) : null,
     entry4h: D.entry4h,
     planEntry: num(D.planEntry),
     slPips: num(D.slPips),
@@ -469,7 +504,9 @@ function fromDoc(t) {
     ecTf: t.ecTf || "",
     links: { ...(t.shotLinks || {}) },
     outcome: t.outcome || "",
-    r: s(t.r),
+    r: t.r == null ? "" : String(+(t.r / (t.risk || 1)).toFixed(4)), // stored times the risk; the panel shows the trade's own R
+    risk: s(t.risk || 1),
+    ranOn: s(t.ranOn),
     maxR: s(t.maxR),
     exit: t.exitReason || "",
     evaluation: t.evaluation || "",
