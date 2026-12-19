@@ -60,7 +60,7 @@ function draft() {
     wPatSub: maybe(0.5, "100 level"),
     w,
     concept,
-    setup: concept === "Weekly - 4H" ? "w4" : concept ? "wd4" : "",
+    setup: concept === "Weekly - 4H" ? "w4" : rnd() < 0.25 ? "wd" : concept ? "wd4" : "",
     sub: concept && concept !== "Weekly - 4H" ? maybe(0.5, "First Structure") : "",
     dMs: pick(["", "for", "against"]),
     dPros: ["fc", "dcc", "sd"].filter(() => rnd() < 0.4),

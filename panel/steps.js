@@ -294,6 +294,7 @@ function toDoc() {
     risk: risk === 1 ? null : risk,
     ranOn: EARLY_EXITS.includes(D.exit) ? num(D.ranOn) : null,
     entry4h: D.entry4h,
+    entryTf: D.setup === "wd" ? "d" : "", // Weekly - Daily: the entry is on the daily
     planEntry: num(D.planEntry),
     slPips: num(D.slPips),
     tpPips: num(D.tpPips),
@@ -491,7 +492,7 @@ function fromDoc(t) {
     wPatSub: t.wPatSub || "",
     w,
     concept: t.concept || "",
-    setup: t.concept === "Weekly - 4H" ? "w4" : t.concept ? "wd4" : "",
+    setup: t.entryTf === "d" ? "wd" : t.concept === "Weekly - 4H" ? "w4" : t.concept ? "wd4" : "",
     sub: t.sub || "",
     dMs: t.dMs || "",
     dPros: Array.isArray(t.dPros) ? t.dPros.slice() : [],

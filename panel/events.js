@@ -367,9 +367,12 @@ root.addEventListener("click", async e => {
     }
     if (d.k === "setup") {
       // Weekly - 4H is stored as the concept itself; Weekly - Daily - 4H waits for the daily pattern
+      const was = D.concept;
       if (D.setup === "w4") D.concept = "Weekly - 4H";
       else if (D.concept === "Weekly - 4H" || !D.setup) D.concept = "";
-      D.sub = "";
+      if (D.concept !== was) D.sub = ""; // Weekly - Daily - 4H ↔ Weekly - Daily keeps the daily pattern and its variant
+      // a daily entry has no 4H entry type
+      if (D.setup === "wd") D.entry4h = D.struct = D.ecTf = "";
     }
     if (d.k === "outcome") rFill();
     keep();

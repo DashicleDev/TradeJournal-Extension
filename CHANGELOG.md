@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.45 — 2026-12-19
+
+- **New forex setup: Weekly - Daily,** for trades entered on the daily (journal 1.4.1). Pick it on the Trade step; the daily step asks the daily pattern, and the 4H step has no entry type, only market structure, pros and the snapshot.
+
 ## 1.4.44 — 2026-12-17
 
 - **Forex result follows the journal's form.** Risk (×, times your normal 1%), the exit "Closed at BE level", and "Ran on to (R)" for trades closed before their target. Result is the trade's own R and is saved times the risk; it fills itself for a loss (-1), BE (0) and closed at BE level (+1).

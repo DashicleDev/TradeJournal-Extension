@@ -85,7 +85,7 @@ const blank = () => ({
   wPatSub: "",
   w: {},
   concept: "",
-  setup: "", // "wd4" = Weekly - Daily - 4H (concept is the daily pattern), "w4" = Weekly - 4H
+  setup: "", // "wd4" = Weekly - Daily - 4H (concept is the daily pattern), "w4" = Weekly - 4H, "wd" = Weekly - Daily (daily entry, saved as entryTf "d")
   sub: "",
   dMs: "",
   dPros: [],

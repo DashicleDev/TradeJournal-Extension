@@ -278,8 +278,10 @@ function renderInner() {
     ${
       view === "steps"
         ? (() => {
-            // Setup: Weekly - Daily - 4H (the daily pattern is picked on the daily step) or Weekly - 4H
-            if (D.concept) D.setup = D.concept === "Weekly - 4H" ? "w4" : "wd4";
+            // Setup: Weekly - Daily - 4H (the daily pattern is picked on the daily step), Weekly - 4H,
+            // or Weekly - Daily: a daily entry, with a daily pattern and no 4H entry type
+            if (D.concept === "Weekly - 4H") D.setup = "w4";
+            else if (D.concept && D.setup !== "wd") D.setup = "wd4";
             return f(
               "Setup",
               seg(
@@ -287,6 +289,7 @@ function renderInner() {
                 [
                   ["wd4", "Weekly - Daily - 4H"],
                   ["w4", "Weekly - 4H"],
+                  ["wd", "Weekly - Daily"],
                 ],
                 D.setup
               )
@@ -353,8 +356,8 @@ function renderInner() {
         .join("")}</div>`,
         daily: () => `
       ${(() => {
-        // with Weekly - Daily - 4H (chosen on the weekly step), pick the daily pattern here
-        if (D.setup !== "wd4") return "";
+        // with Weekly - Daily - 4H or Weekly - Daily (chosen on the Trade step), pick the daily pattern here
+        if (D.setup !== "wd4" && D.setup !== "wd") return "";
         const pats = fc.filter(c => c !== "Weekly - 4H"),
           v = P.plan.concepts[D.concept] || [],
           none = !D.concept || !v.length || (v.length === 1 && v[0] === "—");
@@ -370,7 +373,7 @@ function renderInner() {
         })()
       )}`,
         h4: () => `${editPos()}
-      <div class="row2">${f("4H entry", `<select data-k="entryc">${entryOptHtml(entryKey(D.entry4h, D.struct))}</select>`)}${f("Market structure", seg("hMs", MS, D.hMs))}</div>
+      <div class="row2">${D.setup === "wd" ? "" : f("4H entry", `<select data-k="entryc">${entryOptHtml(entryKey(D.entry4h, D.struct))}</select>`)}${f("Market structure", seg("hMs", MS, D.hMs))}</div>
       ${f(
         "4H pros",
         (() => {
